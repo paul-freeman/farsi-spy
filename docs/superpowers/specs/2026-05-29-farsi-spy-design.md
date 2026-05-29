@@ -1,0 +1,160 @@
+# Farsi Spy — Design Spec
+
+**Date:** 2026-05-29
+**Status:** Approved for planning
+
+## Overview
+
+A single, self-contained `index.html` file implementing the party game *Spy* (a.k.a. word-imposter) for a Persian-speaking group. All players share one phone: the device is passed around, each player privately reveals their role (the secret word, or "you're the spy"), conceals it, and passes on. The spy must bluff without ever having seen the word.
+
+The entire app is **100% Farsi, right-to-left**, with a dark "Neon Noir" aesthetic. It is distributed as one free static HTML file.
+
+## Goals
+
+- Zero-friction setup: choose player count, spy count, and category, then pass the phone.
+- Private reveal: a deliberate two-tap reveal/conceal so no role leaks to the next player.
+- Replayable: a large word bank and one-tap new rounds.
+- Self-contained: one file, no backend, no build step, works offline once loaded.
+- Beautiful Persian typography and a fun, intriguing dark look.
+
+## Non-goals
+
+- No accounts, networking, multiplayer-over-internet, or persistence of game history.
+- No English anywhere in the UI.
+- No multiple-device play (it is intentionally one shared phone).
+- No in-app scoring/voting — the group discusses and votes verbally; the app only sets up roles and reveals the answer on demand.
+
+## Constraints
+
+- **One file.** HTML + CSS + JS inline. Word bank embedded as a JS object. Font embedded (see below). Nothing fetched at runtime.
+- **100% Farsi, RTL.** `dir="rtl"`, Farsi labels only, Persian digits (۰–۹) for all numbers shown to the user.
+- **Free static hosting**, primarily **GitHub Pages** (repo created in this directory). Must also work when opened directly from disk or "Add to Home Screen."
+- **Mobile-first**, portrait. Large tap targets.
+
+## Tech approach
+
+- **Vanilla JS, no framework.** A small state machine renders screens into a single root container. The app is small enough that a framework is pure overhead.
+- **Font:** embed **Vazirmatn** (free Persian font) as base64-inlined `woff2` for the weights used (regular + bold/extra-bold). Keeps the file self-contained and properly Persian. System Persian fonts as fallback.
+- **No external requests** of any kind at runtime.
+- **Helper:** a `toPersianDigits(n)` utility converts any displayed number to ۰–۹.
+
+### State model (for implementation reference)
+
+```
+state = {
+  screen: 'setup' | 'pass' | 'reveal' | 'gameStart' | 'answer',
+  players: number,            // >= 3, default 5
+  spies: number,              // 1 .. players-1, default 1
+  category: 'all' | <categoryKey>,
+  // per-round (regenerated each round):
+  word: string,
+  spyPlayers: number[],       // which player numbers are spies
+  starter: number,            // player number who asks first
+  currentPlayer: number,      // 1..players, drives the pass/reveal loop
+  revealed: boolean           // is the role currently shown on the reveal screen
+}
+```
+
+## Screen flow
+
+State machine:
+
+```
+Setup → (for each player 1..N: Pass → Reveal) → GameStart → { RevealAnswer | NewRound }
+```
+
+### 1. Setup (`setup`)
+- Title: 🕵️ جاسوس
+- **تعداد بازیکنان** — stepper, minimum ۳, default ۵.
+- **تعداد جاسوس‌ها** — stepper, ۱ to (players − ۱); auto-clamps if player count drops. Default ۱.
+- **دسته‌بندی** — selectable chips: **همه** plus the six categories; exactly one selected at a time (همه = draw from all). Default همه.
+- **شروع بازی** button → randomizes the round (word, spy assignment, starter), sets `currentPlayer = 1`, goes to Pass.
+
+### 2. Pass (`pass`)
+- "گوشی را به **بازیکن N** بده"
+- "نقش من را نشان بده" button → Reveal (`revealed = true`). **No word is shown on this screen.**
+
+### 3. Reveal (`reveal`)
+- Header: بازیکن N.
+- If player is a spy: large "تو جاسوسی! 🕵️" in the magenta danger accent. No word, no category.
+- If not a spy: the large secret **word** (word only — no category label).
+- "پنهان کن" button → if more players remain, increment `currentPlayer` and go to Pass; otherwise go to GameStart.
+- The word/role element is `user-select:none` and guards against long-press copy/callout so it cannot leak.
+
+### 4. GameStart (`gameStart`)
+- "بازی شروع شد!"
+- Random starter: "بازیکن X اولین سؤال را می‌پرسد".
+- "نمایش جواب" button → RevealAnswer.
+- "دور جدید" button → NewRound (same settings).
+- A small "تنظیمات" affordance returns to Setup to change settings.
+
+### 5. RevealAnswer (`answer`)
+- "کلمه" → the secret word.
+- "جاسوس" → the spy player number(s) (comma-joined if more than one).
+- "دور جدید" button → NewRound.
+
+### NewRound
+- Re-randomizes word, spy assignment, and starter using the **same** settings; resets `currentPlayer = 1`; goes to Pass.
+
+## Randomization & rules
+
+- Secret word: uniformly random from the selected category's pool, or the union of all six if همه.
+- Spies: choose `spies` distinct player numbers uniformly at random from 1..players.
+- Starter: uniformly random from 1..players.
+- Guard rails enforced in UI and logic: players ≥ ۳; ۱ ≤ spies ≤ players − ۱ (always at least one non-spy).
+
+## Word bank
+
+Six categories, each with ~30 vetted words (~180 total), embedded as a JS object keyed by category. All words are common, family-friendly, guessable Persian nouns, with Persian cultural flavor where natural.
+
+| Key | Farsi label | Theme | Sample words (final list ~30 each, finalized in implementation) |
+|-----|-------------|-------|------------------------------------------------------------------|
+| `animals` | حیوانات | Animals | پلنگ، فیل، گرگ، روباه، شتر، طاووس، لاک‌پشت، دلفین |
+| `foods` | خوراکی‌ها | Foods (incl. Persian dishes) | قورمه‌سبزی، کباب، آش، فسنجان، باقلوا، بستنی، نان، دلمه |
+| `places` | مکان‌ها | Places | بیمارستان، ساحل، فرودگاه، بازار، کتابخانه، مسجد، پارک، سینما |
+| `jobs` | مشاغل | Jobs / professions | پزشک، معلم، خلبان، آشپز، نجّار، وکیل، راننده، آتش‌نشان |
+| `sports` | ورزش‌ها | Sports | فوتبال، شنا، کشتی، والیبال، تنیس، اسکی، بوکس، دوومیدانی |
+| `objects` | اشیاء روزمره | Everyday objects | چتر، عینک، ساعت، قاشق، کلید، صندلی، آینه، چراغ |
+
+**Quality bar for the full list:** widely known to a general Persian audience; concrete and picturable; not proper nouns; not duplicated across categories; nothing offensive or politically sensitive.
+
+## Visual design — "Neon Noir"
+
+- **Background:** `radial-gradient(120% 90% at 50% 0%, #14142a 0%, #07070d 72%)` on a near-black base.
+- **Primary accent (cyan):** `#00e5ff` with soft glow (`box-shadow`/`text-shadow` in cyan).
+- **Danger/spy accent (magenta):** `#ff2d95`.
+- **Text:** primary `#e8ebff`/`#fff`; muted `#8a90b8`/`#aeb4dd`.
+- **Surfaces/borders:** `#1f2440`.
+- **Buttons:** pill/rounded; outline-cyan with glow, or solid cyan→teal gradient for the primary action.
+- **Typography:** Vazirmatn embedded; the secret word is large (~40px) with a cyan glow; the spy message uses the magenta accent.
+- **Steppers:** circular ± controls with the central value in Persian digits.
+- **Chips:** rounded; selected chip filled with translucent cyan + cyan border.
+
+## Accessibility & mobile
+
+- Viewport meta for mobile; portrait layout; tap targets ≥ 44px.
+- `user-select:none` and long-press/context-menu guards on the role/word element to prevent leaks.
+- Adequate contrast; large legible Farsi type.
+- The reveal requires two deliberate taps (reveal, then conceal) so the role is never shown by accident on the pass screen.
+
+## Deployment
+
+- Initialize a git repo in this directory; commit `index.html` plus this spec.
+- `.gitignore` excludes `.superpowers/` (brainstorm scratch).
+- Publish via **GitHub Pages** (serve from repo root or `/docs` per preference; `index.html` at the served root). Stable URL for bookmarking.
+- Because the file is self-contained, it can alternatively be shared directly (AirDrop/WhatsApp) and saved/added to home screen — no internet needed to play.
+
+## Testing approach
+
+- Manual verification on a mobile-width browser of the full flow: setup → pass/reveal loop for several players → game start → reveal answer → new round.
+- Verify spy assignment count and bounds, starter randomness, word draws per category and for همه.
+- Verify RTL rendering, Persian digits everywhere, and that no English appears.
+- Verify the word cannot be revealed on the pass screen and cannot be copied via long-press.
+- Verify it loads correctly both from `file://` and from a static host.
+
+## Out of scope / future ideas
+
+- Optional: remember last settings via `localStorage`.
+- Optional: discussion countdown timer before reveal.
+- Optional: spy gets the category as a hint (a difficulty toggle).
+- Optional: more categories or larger word bank.
