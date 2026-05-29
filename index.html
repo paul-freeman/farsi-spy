@@ -111,7 +111,8 @@
 
   function setState(patch) { state = { ...state, ...patch }; render(); }
   function el(id) { return document.getElementById(id); }
-  function on(id, fn) { const e = el(id); if (e) e.addEventListener('click', fn); }
+  function on(id, fn) { const e = el(id); if (!e) { console.error('on(): element not found:', id); return; } e.addEventListener('click', fn); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
   // --- actions ---
   function setPlayers(d) {
@@ -179,7 +180,7 @@
     const spy = GameLogic.isSpy(state, state.currentPlayer);
     const body = spy
       ? `<div class="spyword">تو جاسوسی!<br>🕵️</div>`
-      : `<div class="word">${state.word}</div>`;
+      : `<div class="word">${esc(state.word)}</div>`;
     return `
       <div class="screen center" dir="rtl">
         <div class="pname">بازیکن ${pd(state.currentPlayer)}</div>
@@ -206,7 +207,7 @@
     return `
       <div class="screen center" dir="rtl">
         <div class="ans-label">کلمه</div>
-        <div class="ans-value">${state.word}</div>
+        <div class="ans-value">${esc(state.word)}</div>
         <div class="ans-label ans-gap">${spyLabel}</div>
         <div class="ans-value spy">${spies}</div>
         <button class="btn" id="btn-new2">دور جدید</button>
