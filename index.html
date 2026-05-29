@@ -166,7 +166,29 @@
       </div>`;
   }
 
-  const SCREENS = { setup: renderSetup };
+  function renderPass() {
+    return `
+      <div class="screen center" dir="rtl">
+        <div class="emoji">📲</div>
+        <div class="pass-text">گوشی را به<br><b>بازیکن ${pd(state.currentPlayer)}</b><br>بده</div>
+        <button class="btn" id="btn-reveal">نقش من را نشان بده</button>
+      </div>`;
+  }
+
+  function renderReveal() {
+    const spy = GameLogic.isSpy(state, state.currentPlayer);
+    const body = spy
+      ? `<div class="spyword">تو جاسوسی!<br>🕵️</div>`
+      : `<div class="word">${state.word}</div>`;
+    return `
+      <div class="screen center" dir="rtl">
+        <div class="pname">بازیکن ${pd(state.currentPlayer)}</div>
+        ${body}
+        <button class="btn" id="btn-conceal">پنهان کن</button>
+      </div>`;
+  }
+
+  const SCREENS = { setup: renderSetup, pass: renderPass, reveal: renderReveal };
 
   function wire() {
     if (state.screen === 'setup') {
@@ -177,6 +199,12 @@
       document.querySelectorAll('.chip').forEach(c =>
         c.addEventListener('click', () => setState({ category: c.dataset.cat })));
       on('btn-start', startGame);
+    }
+    if (state.screen === 'pass') {
+      on('btn-reveal', () => setState({ screen: 'reveal' }));
+    }
+    if (state.screen === 'reveal') {
+      on('btn-conceal', () => setState(GameLogic.nextAfterConceal(state)));
     }
   }
 
