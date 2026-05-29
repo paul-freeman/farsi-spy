@@ -105,18 +105,25 @@ Setup → (for each player 1..N: Pass → Reveal) → GameStart → { RevealAnsw
 
 ## Word bank
 
-Six categories, each with ~30 vetted words (~180 total), embedded as a JS object keyed by category. All words are common, family-friendly, guessable Persian nouns, with Persian cultural flavor where natural.
+Six categories, 30 words each (**180 total**, confirmed), embedded as a JS object keyed by category. All words are common, family-friendly, picturable Persian nouns, with Persian cultural flavor where natural. The Farsi strings below are canonical (note the ZWNJ in words like `لاک‌پشت`, `قورمه‌سبزی`, `آتش‌نشان`, `باغ‌وحش`, `دوچرخه‌سواری`); English glosses are for maintainer reference only and do not appear in the app.
 
-| Key | Farsi label | Theme | Sample words (final list ~30 each, finalized in implementation) |
-|-----|-------------|-------|------------------------------------------------------------------|
-| `animals` | حیوانات | Animals | پلنگ، فیل، گرگ، روباه، شتر، طاووس، لاک‌پشت، دلفین |
-| `foods` | خوراکی‌ها | Foods (incl. Persian dishes) | قورمه‌سبزی، کباب، آش، فسنجان، باقلوا، بستنی، نان، دلمه |
-| `places` | مکان‌ها | Places | بیمارستان، ساحل، فرودگاه، بازار، کتابخانه، مسجد، پارک، سینما |
-| `jobs` | مشاغل | Jobs / professions | پزشک، معلم، خلبان، آشپز، نجّار، وکیل، راننده، آتش‌نشان |
-| `sports` | ورزش‌ها | Sports | فوتبال، شنا، کشتی، والیبال، تنیس، اسکی، بوکس، دوومیدانی |
-| `objects` | اشیاء روزمره | Everyday objects | چتر، عینک، ساعت، قاشق، کلید، صندلی، آینه، چراغ |
+### `animals` — حیوانات
+پلنگ (leopard)، شیر (lion)، فیل (elephant)، گرگ (wolf)، روباه (fox)، شتر (camel)، طاووس (peacock)، لاک‌پشت (turtle)، دلفین (dolphin)، خرس (bear)، آهو (gazelle)، زرافه (giraffe)، میمون (monkey)، کانگورو (kangaroo)، پنگوئن (penguin)، عقاب (eagle)، مار (snake)، کوسه (shark)، نهنگ (whale)، خرگوش (rabbit)، سنجاب (squirrel)، جغد (owl)، کفتار (hyena)، تمساح (crocodile)، اسب (horse)، گاو (cow)، گوسفند (sheep)، مرغ (hen)، زنبور (bee)، پروانه (butterfly)
 
-**Quality bar for the full list:** widely known to a general Persian audience; concrete and picturable; not proper nouns; not duplicated across categories; nothing offensive or politically sensitive.
+### `foods` — خوراکی‌ها
+قورمه‌سبزی (ghormeh sabzi)، کباب (kebab)، آش (aash)، فسنجان (fesenjan)، باقلوا (baklava)، بستنی (ice cream)، نان (bread)، دلمه (dolmeh)، قیمه (gheymeh)، زرشک‌پلو (barberry rice)، کوکو (kuku)، حلیم (haleem)، آبگوشت (abgoosht)، سالاد (salad)، ماست (yogurt)، پنیر (cheese)، تخم‌مرغ (egg)، پیتزا (pizza)، ساندویچ (sandwich)، شیرینی (pastry)، شکلات (chocolate)، سیب (apple)، هندوانه (watermelon)، انار (pomegranate)، خرما (date)، عسل (honey)، سوپ (soup)، ماکارونی (pasta)، فالوده (faloodeh)، آجیل (mixed nuts)
+
+### `places` — مکان‌ها
+بیمارستان (hospital)، ساحل (beach)، فرودگاه (airport)، بازار (bazaar)، کتابخانه (library)، مسجد (mosque)، پارک (park)، سینما (cinema)، مدرسه (school)، دانشگاه (university)، رستوران (restaurant)، هتل (hotel)، موزه (museum)، باغ‌وحش (zoo)، استخر (pool)، ورزشگاه (stadium)، فروشگاه (store)، کافه (cafe)، کوه (mountain)، جنگل (forest)، کویر (desert)، رودخانه (river)، دریا (sea)، روستا (village)، آشپزخانه (kitchen)، بانک (bank)، پمپ‌بنزین (gas station)، آرایشگاه (salon)، زندان (prison)، تئاتر (theater)
+
+### `jobs` — مشاغل
+پزشک (doctor)، معلم (teacher)، خلبان (pilot)، آشپز (chef)، نجّار (carpenter)، وکیل (lawyer)، راننده (driver)، آتش‌نشان (firefighter)، پلیس (police)، پرستار (nurse)، مهندس (engineer)، کشاورز (farmer)، خبرنگار (journalist)، نقاش (painter)، خواننده (singer)، بازیگر (actor)، ورزشکار (athlete)، عکاس (photographer)، آرایشگر (hairdresser)، قصاب (butcher)، نانوا (baker)، ماهیگیر (fisherman)، خیاط (tailor)، مکانیک (mechanic)، دندان‌پزشک (dentist)، فروشنده (seller)، منشی (secretary)، سرباز (soldier)، ملوان (sailor)، نویسنده (writer)
+
+### `sports` — ورزش‌ها
+فوتبال (football)، شنا (swimming)، کشتی (wrestling)، والیبال (volleyball)، تنیس (tennis)، اسکی (skiing)، بوکس (boxing)، دوومیدانی (athletics)، بسکتبال (basketball)، هندبال (handball)، پینگ‌پنگ (table tennis)، بدمینتون (badminton)، شطرنج (chess)، کاراته (karate)، جودو (judo)، تکواندو (taekwondo)، دوچرخه‌سواری (cycling)، اسب‌سواری (horse riding)، اسکیت (skating)، گلف (golf)، بیلیارد (billiards)، تیراندازی (archery)، وزنه‌برداری (weightlifting)، ژیمناستیک (gymnastics)، قایقرانی (rowing)، موج‌سواری (surfing)، کوهنوردی (climbing)، اسکواش (squash)، دارت (darts)، بولینگ (bowling)
+
+### `objects` — اشیاء روزمره
+چتر (umbrella)، عینک (glasses)، ساعت (clock)، قاشق (spoon)، کلید (key)، صندلی (chair)، آینه (mirror)، چراغ (lamp)، کفش (shoe)، کلاه (hat)، کیف (bag)، مداد (pencil)، خودکار (pen)، دفتر (notebook)، کتاب (book)، تلفن (telephone)، تلویزیون (television)، یخچال (fridge)، جاروبرقی (vacuum)، دوچرخه (bicycle)، چاقو (knife)، بشقاب (plate)، لیوان (glass)، بالش (pillow)، حوله (towel)، شانه (comb)، مسواک (toothbrush)، چنگال (fork)، قیچی (scissors)، چمدان (suitcase)
 
 ## Visual design — "Neon Noir"
 
