@@ -188,7 +188,35 @@
       </div>`;
   }
 
-  const SCREENS = { setup: renderSetup, pass: renderPass, reveal: renderReveal };
+  function renderGameStart() {
+    return `
+      <div class="screen center" dir="rtl">
+        <div class="emoji">🎬</div>
+        <div class="pass-text">بازی شروع شد!</div>
+        <div class="starter">شروع‌کننده:<br><b>بازیکن ${pd(state.starter)}</b><br>اولین سؤال را می‌پرسد</div>
+        <button class="btn btn-solid" id="btn-answer">نمایش جواب</button>
+        <button class="btn" id="btn-new">دور جدید</button>
+        <button class="btn-text" id="btn-settings">تنظیمات</button>
+      </div>`;
+  }
+
+  function renderAnswer() {
+    const spies = state.spyPlayers.map(n => `بازیکن ${pd(n)}`).join('، ');
+    const spyLabel = state.spyPlayers.length > 1 ? 'جاسوس‌ها' : 'جاسوس';
+    return `
+      <div class="screen center" dir="rtl">
+        <div class="ans-label">کلمه</div>
+        <div class="ans-value">${state.word}</div>
+        <div class="ans-label ans-gap">${spyLabel}</div>
+        <div class="ans-value spy">${spies}</div>
+        <button class="btn" id="btn-new2">دور جدید</button>
+      </div>`;
+  }
+
+  const SCREENS = {
+    setup: renderSetup, pass: renderPass, reveal: renderReveal,
+    gameStart: renderGameStart, answer: renderAnswer,
+  };
 
   function wire() {
     if (state.screen === 'setup') {
@@ -205,6 +233,14 @@
     }
     if (state.screen === 'reveal') {
       on('btn-conceal', () => setState(GameLogic.nextAfterConceal(state)));
+    }
+    if (state.screen === 'gameStart') {
+      on('btn-answer', () => setState({ screen: 'answer' }));
+      on('btn-new', startGame);
+      on('btn-settings', () => setState({ screen: 'setup' }));
+    }
+    if (state.screen === 'answer') {
+      on('btn-new2', startGame);
     }
   }
 
