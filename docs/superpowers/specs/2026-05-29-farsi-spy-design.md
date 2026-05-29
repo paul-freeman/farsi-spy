@@ -141,7 +141,7 @@ Six categories, each with ~30 vetted words (~180 total), embedded as a JS object
 
 - Initialize a git repo in this directory; commit `index.html` plus this spec.
 - `.gitignore` excludes `.superpowers/` (brainstorm scratch).
-- Publish via **GitHub Pages** (serve from repo root or `/docs` per preference; `index.html` at the served root). Stable URL for bookmarking.
+- Publish via **GitHub Pages** serving from the **repo root** (`main` branch), with `index.html` at the root. Stable URL for bookmarking.
 - Because the file is self-contained, it can alternatively be shared directly (AirDrop/WhatsApp) and saved/added to home screen — no internet needed to play.
 
 ## Testing approach
