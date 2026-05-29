@@ -93,6 +93,101 @@
     };
   })();
   /* ===== LOGIC_END ===== */
+
+  (function () {
+  const root = document.getElementById('app');
+  const pd = GameLogic.toPersianDigits;
+
+  let state = {
+    screen: 'setup',
+    players: 5,
+    spies: 1,
+    category: 'all',
+    word: '',
+    spyPlayers: [],
+    starter: 1,
+    currentPlayer: 1,
+  };
+
+  function setState(patch) { state = { ...state, ...patch }; render(); }
+  function el(id) { return document.getElementById(id); }
+  function on(id, fn) { const e = el(id); if (e) e.addEventListener('click', fn); }
+
+  // --- actions ---
+  function setPlayers(d) {
+    const players = Math.max(3, state.players + d);
+    setState({ players, spies: GameLogic.clampSpies(players, state.spies) });
+  }
+  function setSpies(d) {
+    setState({ spies: GameLogic.clampSpies(state.players, state.spies + d) });
+  }
+  function startGame() {
+    const r = GameLogic.startRound({ players: state.players, spies: state.spies, category: state.category });
+    setState({ word: r.word, spyPlayers: r.spyPlayers, starter: r.starter, currentPlayer: 1, screen: 'pass' });
+  }
+
+  // --- setup screen ---
+  function renderChips() {
+    const cats = [['all', 'همه'], ...GameLogic.CATEGORY_ORDER.map(k => [k, GameLogic.CATEGORY_LABELS[k]])];
+    return cats.map(([k, label]) =>
+      `<button class="chip${state.category === k ? ' on' : ''}" data-cat="${k}">${label}</button>`
+    ).join('');
+  }
+
+  function renderSetup() {
+    return `
+      <div class="screen setup" dir="rtl">
+        <div class="brand">🕵️ جاسوس</div>
+
+        <div class="field">
+          <div class="field-label">تعداد بازیکنان</div>
+          <div class="stepper">
+            <button class="circ" id="players-inc">+</button>
+            <span class="stepper-val">${pd(state.players)}</span>
+            <button class="circ" id="players-dec">−</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">تعداد جاسوس‌ها</div>
+          <div class="stepper">
+            <button class="circ" id="spies-inc">+</button>
+            <span class="stepper-val">${pd(state.spies)}</span>
+            <button class="circ" id="spies-dec">−</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">دسته‌بندی</div>
+          <div class="chips">${renderChips()}</div>
+        </div>
+
+        <button class="btn btn-solid" id="btn-start">شروع بازی</button>
+      </div>`;
+  }
+
+  const SCREENS = { setup: renderSetup };
+
+  function wire() {
+    if (state.screen === 'setup') {
+      on('players-inc', () => setPlayers(+1));
+      on('players-dec', () => setPlayers(-1));
+      on('spies-inc', () => setSpies(+1));
+      on('spies-dec', () => setSpies(-1));
+      document.querySelectorAll('.chip').forEach(c =>
+        c.addEventListener('click', () => setState({ category: c.dataset.cat })));
+      on('btn-start', startGame);
+    }
+  }
+
+  function render() {
+    const fn = SCREENS[state.screen];
+    root.innerHTML = fn ? fn() : `<pre dir="ltr" style="color:#fff">screen: ${state.screen}</pre>`;
+    wire();
+  }
+
+  render();
+})();
   </script>
 </body>
 </html>
