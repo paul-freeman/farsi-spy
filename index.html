@@ -77,6 +77,9 @@
     .ans-gap { margin-top: 18px; }
     .ans-value { font-size: 32px; font-weight: 800; color: #fff; }
     .ans-value.spy { color: var(--magenta); }
+    .word, .spyword, .pass-text, .brand { -webkit-user-select: none; user-select: none;
+      -webkit-touch-callout: none; }
+    button { -webkit-tap-highlight-color: transparent; }
   </style>
 </head>
 <body>
@@ -166,6 +169,9 @@
 
   (function () {
   const root = document.getElementById('app');
+  root.addEventListener('contextmenu', (e) => {
+    if (e.target.closest('.word, .spyword')) e.preventDefault();
+  });
   const pd = GameLogic.toPersianDigits;
 
   let state = {
