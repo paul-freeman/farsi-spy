@@ -192,7 +192,7 @@
 
   // --- actions ---
   function setPlayers(d) {
-    const players = Math.max(3, state.players + d);
+    const players = Math.min(20, Math.max(3, state.players + d));
     setState({ players, spies: GameLogic.clampSpies(players, state.spies) });
   }
   function setSpies(d) {
@@ -322,8 +322,8 @@
   }
 
   function render() {
-    const fn = SCREENS[state.screen];
-    root.innerHTML = fn ? fn() : `<pre dir="ltr" style="color:#fff">screen: ${state.screen}</pre>`;
+    const fn = SCREENS[state.screen] || renderSetup;
+    root.innerHTML = fn();
     wire();
   }
 
