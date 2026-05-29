@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>جاسوس</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #07070d;
+      font-family: "Vazirmatn", "SF Pro", "Segoe UI", system-ui, sans-serif; color: #e8ebff; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+  /* ===== LOGIC_START ===== */
+  const GameLogic = (function () {
+
+    const CATEGORY_ORDER = ['animals','foods','places','jobs','sports','objects'];
+
+    const CATEGORY_LABELS = {
+      animals: 'حیوانات',
+      foods: 'خوراکی‌ها',
+      places: 'مکان‌ها',
+      jobs: 'مشاغل',
+      sports: 'ورزش‌ها',
+      objects: 'اشیاء روزمره',
+    };
+
+    const WORD_BANK = {
+      animals: ['پلنگ','شیر','فیل','گرگ','روباه','شتر','طاووس','لاک‌پشت','دلفین','خرس','آهو','زرافه','میمون','کانگورو','پنگوئن','عقاب','مار','کوسه','نهنگ','خرگوش','سنجاب','جغد','کفتار','تمساح','اسب','گاو','گوسفند','مرغ','زنبور','پروانه'],
+      foods: ['قورمه‌سبزی','کباب','آش','فسنجان','باقلوا','بستنی','نان','دلمه','قیمه','زرشک‌پلو','کوکو','حلیم','آبگوشت','سالاد','ماست','پنیر','تخم‌مرغ','پیتزا','ساندویچ','شیرینی','شکلات','سیب','هندوانه','انار','خرما','عسل','سوپ','ماکارونی','فالوده','آجیل'],
+      places: ['بیمارستان','ساحل','فرودگاه','بازار','کتابخانه','مسجد','پارک','سینما','مدرسه','دانشگاه','رستوران','هتل','موزه','باغ‌وحش','استخر','ورزشگاه','فروشگاه','کافه','کوه','جنگل','کویر','رودخانه','دریا','روستا','آشپزخانه','بانک','پمپ‌بنزین','آرایشگاه','زندان','تئاتر'],
+      jobs: ['پزشک','معلم','خلبان','آشپز','نجّار','وکیل','راننده','آتش‌نشان','پلیس','پرستار','مهندس','کشاورز','خبرنگار','نقاش','خواننده','بازیگر','ورزشکار','عکاس','آرایشگر','قصاب','نانوا','ماهیگیر','خیاط','مکانیک','دندان‌پزشک','فروشنده','منشی','سرباز','ملوان','نویسنده'],
+      sports: ['فوتبال','شنا','کشتی','والیبال','تنیس','اسکی','بوکس','دوومیدانی','بسکتبال','هندبال','پینگ‌پنگ','بدمینتون','شطرنج','کاراته','جودو','تکواندو','دوچرخه‌سواری','اسب‌سواری','اسکیت','گلف','بیلیارد','تیراندازی','وزنه‌برداری','ژیمناستیک','قایقرانی','موج‌سواری','کوهنوردی','اسکواش','دارت','بولینگ'],
+      objects: ['چتر','عینک','ساعت','قاشق','کلید','صندلی','آینه','چراغ','کفش','کلاه','کیف','مداد','خودکار','دفتر','کتاب','تلفن','تلویزیون','یخچال','جاروبرقی','دوچرخه','چاقو','بشقاب','لیوان','بالش','حوله','شانه','مسواک','چنگال','قیچی','چمدان'],
+    };
+
+    function toPersianDigits(input) {
+      const fa = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+      return String(input).replace(/[0-9]/g, d => fa[+d]);
+    }
+
+    function clampSpies(players, spies) {
+      const maxSpies = Math.max(1, players - 1);
+      return Math.min(Math.max(1, spies), maxSpies);
+    }
+
+    function pickWord(category, rng = Math.random) {
+      const pool = category === 'all'
+        ? CATEGORY_ORDER.flatMap(k => WORD_BANK[k])
+        : WORD_BANK[category];
+      return pool[Math.floor(rng() * pool.length)];
+    }
+
+    function assignSpies(players, spies, rng = Math.random) {
+      const arr = Array.from({ length: players }, (_, i) => i + 1);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr.slice(0, spies).sort((a, b) => a - b);
+    }
+
+    function pickStarter(players, rng = Math.random) {
+      return Math.floor(rng() * players) + 1;
+    }
+
+    function startRound(settings, rng = Math.random) {
+      const { players, spies, category } = settings;
+      const safeSpies = clampSpies(players, spies);
+      return {
+        word: pickWord(category, rng),
+        spyPlayers: assignSpies(players, safeSpies, rng),
+        starter: pickStarter(players, rng),
+      };
+    }
+
+    function isSpy(state, playerNumber) {
+      return state.spyPlayers.includes(playerNumber);
+    }
+
+    function nextAfterConceal(state) {
+      if (state.currentPlayer < state.players) {
+        return { screen: 'pass', currentPlayer: state.currentPlayer + 1 };
+      }
+      return { screen: 'gameStart' };
+    }
+
+    return {
+      WORD_BANK, CATEGORY_ORDER, CATEGORY_LABELS,
+      toPersianDigits, clampSpies, pickWord, assignSpies, pickStarter,
+      startRound, isSpy, nextAfterConceal,
+    };
+  })();
+  /* ===== LOGIC_END ===== */
+  </script>
+</body>
+</html>
